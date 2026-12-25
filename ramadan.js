@@ -1086,7 +1086,12 @@ document.addEventListener('click',function(ev){
   }
   if(act==='sb-pick'){ var sd2=sebhaData(); sd2.k=t.getAttribute('data-k'); sebhaSave(sd2); renderSebha(); return }
   if(act==='sb-reset'){ var sd3=sebhaData(); sd3.n[sd3.k]=0; sebhaSave(sd3); renderSebha(); haptic(30); toast('اتصفّر العدّاد'); return }
-  if(act==='q-open'){ _qSurah=+t.getAttribute('data-s'); qSetPos(_qSurah,1); renderQuran(); window.scrollTo(0,0); return }
+  if(act==='q-open'){
+    var qs=+t.getAttribute('data-s'), qp=qPos();
+    _qSurah=qs;
+    if(qp.s!==qs) qSetPos(qs,1);
+    renderQuran(); window.scrollTo(0,0); return;
+  }
   if(act==='q-back'){ _qSurah=0; renderQuran(); window.scrollTo(0,0); return }
   if(act==='q-prev'){ if(_qSurah>1){ _qSurah--; qSetPos(_qSurah,1); renderQuran(); window.scrollTo(0,0) } return }
   if(act==='q-next'){ if(_qSurah<114){ _qSurah++; qSetPos(_qSurah,1); renderQuran(); window.scrollTo(0,0) } return }
