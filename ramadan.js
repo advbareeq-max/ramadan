@@ -44,6 +44,7 @@ function mosqueFor(kind){
   if(kind==='prayer') return MOSQUE_ORDER[dayKey()%MOSQUE_ORDER.length];
   if(kind==='imsakiya') return 'azhar';
   if(kind==='wird') return 'amr';
+  if(kind==='khatma') return 'azhar';
   if(kind==='azkar') return 'hussein';
   return 'rifai';
 }
@@ -367,6 +368,7 @@ function renderMore(){
   var el=$('#s-more');
   var muted=!!SJ('muted',false);
   el.innerHTML=
+    hubHtml()+
     '<div class="card">'+
       '<div class="set-row"><div class="t"><b>صوت الأذان</b><small>'+esc(SOUNDS[soundKey].title)+'</small></div>'+
         '<button class="btn" data-act="play-adhan">▶ تشغيل</button></div>'+
@@ -541,21 +543,30 @@ async function enableRemind(){
 }
 
 /* ---------- routing ---------- */
-var TABS=['prayer','imsakiya','wird','azkar','duas','more'];
+var TABS=['prayer','imsakiya','wird','khatma','azkar','duas','more'];
+var SUBS=['sebha','qibla'];
+var SCREENS=TABS.concat(SUBS);
 function route(){
   var tab=(location.hash||'#prayer').replace('#','');
-  if(TABS.indexOf(tab)<0) tab='prayer';
-  TABS.forEach(function(t){
+  if(SCREENS.indexOf(tab)<0) tab='prayer';
+  SCREENS.forEach(function(t){
     var s=$('#s-'+t); if(s) s.hidden=(t!==tab);
-    var a=$('.nav-a[data-tab="'+t+'"]'); if(a) a.classList.toggle('is-on',t===tab);
   });
+  var navTab=SUBS.indexOf(tab)>-1?'more':tab;
+  TABS.forEach(function(t){
+    var a=$('.nav-a[data-tab="'+t+'"]'); if(a) a.classList.toggle('is-on',t===navTab);
+  });
+  if(tab!=='qibla') qiblaStop();
   window.scrollTo(0,0);
   if(tab==='prayer') renderPrayer();
   if(tab==='imsakiya') renderImsakiya();
   if(tab==='wird') renderWird();
+  if(tab==='khatma') renderKhatma();
   if(tab==='azkar') renderAzkar();
   if(tab==='duas') renderDuas();
   if(tab==='more') renderMore();
+  if(tab==='sebha') renderSebha();
+  if(tab==='qibla') renderQibla();
 }
 
 /* ---------- audio ---------- */
@@ -578,11 +589,225 @@ function playAdhan(){
 }
 audio.addEventListener('ended',function(){var b=$('#soundBtn'); if(b) b.classList.remove('playing')});
 
+/* ---------- khatma (Quran completion) ---------- */
+function khatmaData(){
+  var d=SJ('khatma',null);
+  if(!d||typeof d!=='object'||!Array.isArray(d.done)) d={done:[],start:null};
+  if(d.done.length&&!d.start) d.start=todayIso(state.tz);
+  return d;
+}
+function khatmaSave(d){ S('khatma',JSON.stringify(d)) }
+function khatmaCur(d){ var j=1; while(j<=30&&d.done.indexOf(j)>-1) j++; return Math.min(j,30) }
+
+function renderKhatma(){
+  var el=$('#s-khatma');
+  var d=khatmaData();
+  var done=d.done.length, pct=Math.round(done/30*100), cur=khatmaCur(d);
+  var iso=todayIso(state.tz), row=ramadanRow(iso);
+  var wi=row?wirdPlan(row.h):null;
+  var wDone=S(wirdKey(iso))==='1';
+  var cells='';
+  for(var j=1;j<=30;j++){
+    var on=d.done.indexOf(j)>-1;
+    cells+='<button class="k-cell'+(on?' on':'')+((j===cur&&!on)?' cur':'')+'" data-act="k-toggle" data-j="'+j+'" aria-pressed="'+(on?'true':'false')+'" aria-label="الجزء '+j+'">'+(on?'<i>✓</i>':'')+ar(j)+'</button>';
+  }
+  var wirdBtn='<button class="btn'+(wDone?' done':'')+'" data-act="k-wird">'+(wDone?'✓ الورد محسوب':'سجّل ورد النهاردة')+'</button>';
+  el.innerHTML=
+    '<div class="sub-head"><h2>ختمة القرآن</h2><span class="num">'+ar(done)+' / ٣٠</span></div>'+
+    '<div class="wird-hero">'+mosqueMarkup('khatma')+
+      '<div class="lab">وصلت للجزء</div>'+
+      '<div class="juz"><b>'+ar(cur)+'</b><span>'+(done>=30?'ختمت القرآن 🎉':'باقي '+ar(30-done)+' جزء')+'</span></div>'+
+      '<div class="plan">دوس على الجزء اللي خلصته عشان يتعلّم. لو غلطت، دوس عليه تاني يتشال. الجزء الأول اللي لسه ما اتعلّمش هو «اللي وصلت له».</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="prog"><div class="prog-bar"><i style="width:'+pct+'%"></i></div><span>'+ar(pct)+'٪ خلصت</span></div>'+
+      '<div class="k-grid">'+cells+'</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="set-row"><div class="t"><b>الورد اليومي</b><small>'+(row?('ورد النهاردة: '+wi.label+' — مربوط بتاب «ورد»'):'بيبدأ مع رمضان — وبيربط الختمة بتاب «ورد»')+'</small></div>'+wirdBtn+'</div>'+
+      '<div class="set-row"><div class="t"><b>إعادة الختمة</b><small>يمسح التقدم ويبدأ من الجزء الأول</small></div><button class="btn ghost" data-act="k-reset">إعادة</button></div>'+
+    '</div>'+
+    '<div class="dua-src">الختمة محفوظة على الموبايل وبتشتغل من غير نت.</div>';
+}
+
+/* ---------- sebha (digital tally) ---------- */
+var SEBHA_DHIKR=[
+  {k:'subhan',t:'سبحان الله',target:33},
+  {k:'hamd',t:'الحمد لله',target:33},
+  {k:'akbar',t:'الله أكبر',target:34},
+  {k:'tahlil',t:'لا إله إلا الله',target:100},
+  {k:'istigh',t:'أستغفر الله',target:100}
+];
+function sebhaData(){
+  var d=SJ('sebha',null);
+  if(!d||typeof d!=='object'||!d.n) d={k:'subhan',n:{}};
+  if(!d.k) d.k='subhan';
+  return d;
+}
+function sebhaSave(d){ S('sebha',JSON.stringify(d)) }
+function sebhaItem(k){ for(var i=0;i<SEBHA_DHIKR.length;i++) if(SEBHA_DHIKR[i].k===k) return SEBHA_DHIKR[i]; return SEBHA_DHIKR[0] }
+function haptic(ms){ try{ if(navigator.vibrate) navigator.vibrate(ms) }catch(e){} }
+
+function renderSebha(){
+  var el=$('#s-sebha');
+  var d=sebhaData(), it=sebhaItem(d.k), n=+(d.n[d.k]||0);
+  var pct=Math.min(100,Math.round(n/it.target*100));
+  var circ=2*Math.PI*88, off=circ-(pct/100)*circ;
+  el.innerHTML=
+    '<div class="sub-head"><button class="btn ghost" data-act="goto-more">رجوع</button><h2>السبحة</h2></div>'+
+    '<div class="chips">'+SEBHA_DHIKR.map(function(x){return '<button class="chip'+(x.k===d.k?' on':'')+'" data-act="sb-pick" data-k="'+x.k+'">'+x.t+'</button>'}).join('')+'</div>'+
+    '<button class="sb-btn" data-act="sb-add" aria-label="عدّ التسبيح">'+
+      '<svg class="sb-ring" viewBox="0 0 200 200" aria-hidden="true">'+
+        '<circle class="sb-track" cx="100" cy="100" r="88"/>'+
+        '<circle class="sb-fill" cx="100" cy="100" r="88" style="stroke-dasharray:'+circ.toFixed(1)+';stroke-dashoffset:'+off.toFixed(1)+'"/>'+
+      '</svg>'+
+      '<span class="sb-n num">'+ar(n)+'</span>'+
+      '<span class="sb-lbl">'+esc(it.t)+'</span>'+
+      '<span class="sb-sub">من '+ar(it.target)+' — دوس في أي حتة</span>'+
+    '</button>'+
+    '<div class="card">'+
+      '<div class="wird-stat"><div><b class="num">'+ar(n)+'</b><span>العدد الحالي</span></div><div><b class="num">'+ar(it.target)+'</b><span>الهدف</span></div><div><b class="num">'+ar(pct)+'٪</b><span>خلصت</span></div></div>'+
+      '<div class="set-row"><div class="t"><b>تصفير العدّاد</b><small>بيصفّر «'+esc(it.t)+'» بس، والباقي محفوظ</small></div><button class="btn ghost" data-act="sb-reset">تصفير</button></div>'+
+    '</div>'+
+    '<div class="dua-src">العدّاد محفوظ على الموبايل، وبيشتغل من غير نت، وفيه اهتزاز خفيف مع كل عدّة.</div>';
+}
+
+/* ---------- qibla ---------- */
+var KAABA={lat:21.4225,lng:39.8262};
+function qiblaBearing(){
+  var p1=state.lat*Math.PI/180, p2=KAABA.lat*Math.PI/180;
+  var dl=(KAABA.lng-state.lng)*Math.PI/180;
+  var y=Math.sin(dl)*Math.cos(p2);
+  var x=Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl);
+  return (Math.atan2(y,x)*180/Math.PI+360)%360;
+}
+function qiblaDistance(){
+  var R=6371, p1=state.lat*Math.PI/180, p2=KAABA.lat*Math.PI/180;
+  var dp=p2-p1, dl=(KAABA.lng-state.lng)*Math.PI/180;
+  var a=Math.sin(dp/2)*Math.sin(dp/2)+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)*Math.sin(dl/2);
+  return Math.round(2*R*Math.asin(Math.sqrt(a)));
+}
+var qiblaState={heading:null,on:false};
+function qiblaPaint(){
+  var b=qiblaBearing(), h=qiblaState.heading==null?0:qiblaState.heading;
+  var n=$('#qNeedle'); if(n) n.style.transform='rotate('+(b-h).toFixed(1)+'deg)';
+  var dg=$('#qDeg'); if(dg) dg.textContent=ar(Math.round(b))+'°';
+  var hd=$('#qHead'); if(hd) hd.textContent=qiblaState.heading==null?'—':ar(Math.round(qiblaState.heading))+'°';
+}
+function qiblaOnOri(e){
+  var h=null;
+  if(typeof e.webkitCompassHeading==='number'&&!isNaN(e.webkitCompassHeading)) h=e.webkitCompassHeading;
+  else if(typeof e.alpha==='number') h=360-e.alpha;
+  if(h==null||isNaN(h)) return;
+  qiblaState.heading=(h+360)%360;
+  qiblaPaint();
+}
+function qiblaStart(){
+  if(qiblaState.on) return;
+  window.addEventListener('deviceorientationabsolute',qiblaOnOri,true);
+  window.addEventListener('deviceorientation',qiblaOnOri,true);
+  qiblaState.on=true;
+}
+function qiblaStop(){
+  if(!qiblaState.on) return;
+  window.removeEventListener('deviceorientationabsolute',qiblaOnOri,true);
+  window.removeEventListener('deviceorientation',qiblaOnOri,true);
+  qiblaState.on=false;
+}
+function qiblaEnable(){
+  var go=function(){
+    qiblaStart();
+    toast('حرّك الموبايل على شكل رقم ٨ لو الاتجاه مش مظبوط');
+    setTimeout(function(){ if(qiblaState.heading==null) toast('الجهاز مش بيبعت اتجاه — استخدم الرقم المكتوب') },2600);
+  };
+  if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
+    DeviceOrientationEvent.requestPermission().then(function(p){
+      if(p==='granted') go(); else toast('لازم توافق على إذن الحساسات');
+    }).catch(function(){ toast('مقدرتش أطلب إذن الحساسات'); });
+  }else{ go() }
+}
+function renderQibla(){
+  var el=$('#s-qibla');
+  var b=qiblaBearing(), dist=qiblaDistance();
+  el.innerHTML=
+    '<div class="sub-head"><button class="btn ghost" data-act="goto-more">رجوع</button><h2>اتجاه القبلة</h2></div>'+
+    '<div class="card q-card">'+
+      '<div class="q-dial"><div class="q-face">'+
+        '<span class="q-dir q-n">شمال</span><span class="q-dir q-e">شرق</span>'+
+        '<span class="q-dir q-s">جنوب</span><span class="q-dir q-w">غرب</span>'+
+        '<div class="q-needle" id="qNeedle">'+
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.2l6.4 16.2-6.4-3.9-6.4 3.9z" fill="currentColor"/></svg>'+
+        '</div>'+
+        '<div class="q-hub"></div>'+
+      '</div></div>'+
+      '<div class="q-info">'+
+        '<div><b id="qDeg">'+ar(Math.round(b))+'°</b><span>القبلة من الشمال</span></div>'+
+        '<div><b>'+ar(dist)+' كم</b><span>للكعبة</span></div>'+
+        '<div><b id="qHead">—</b><span>اتجاه موبايلك</span></div>'+
+      '</div>'+
+      '<div class="wird-actions"><button class="btn" data-act="q-enable">شغّل البوصلة</button></div>'+
+      '<div class="dua-src">لو البوصلة مش متاحة، لف الموبايل لحد ما السهم يبقى فوق (يعني الشمال) وبعدين لفّه بمقدار '+ar(Math.round(b))+'° ناحية اليمين. الحساسات محتاجة إذن من المتصفح، وبتشتغل أحسن في العراء بعيد عن المعادن.</div>'+
+    '</div>'+
+    '<div class="card"><div class="set-row"><div class="t"><b>موقعك الحالي</b><small>'+esc(state.label)+' — '+ar(Math.abs(state.lat).toFixed(2))+'° '+(state.lat>=0?'ش':'ج')+'، '+ar(Math.abs(state.lng).toFixed(2))+'° '+(state.lng>=0?'ق':'غ')+'</small></div><button class="btn ghost" data-act="locate">حدّد موقعي</button></div></div>';
+  qiblaPaint();
+}
+
+/* ---------- hub cards ---------- */
+var HUB_ICON={
+  sebha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="4.6" r="2"/><circle cx="18.4" cy="8" r="2"/><circle cx="19.2" cy="15.2" r="2"/><circle cx="12" cy="19.4" r="2"/><circle cx="4.8" cy="15.2" r="2"/><circle cx="5.6" cy="8" r="2"/></svg>',
+  qibla:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.2 5-5 2.2 2.2-5z" fill="currentColor" stroke="none"/></svg>'
+};
+function hubCard(act,t,d,icon){
+  return '<button class="hub-card" data-act="'+act+'"><span class="hub-ic">'+icon+'</span><b>'+t+'</b><small>'+d+'</small></button>';
+}
+function hubHtml(){
+  return '<div class="hub">'+
+    hubCard('goto-sebha','السبحة','عدّاد تسبيح بيحفظ العدد',HUB_ICON.sebha)+
+    hubCard('goto-qibla','القبلة','بوصلة بتشاور على الكعبة',HUB_ICON.qibla)+
+  '</div>';
+}
+
+
 /* ---------- actions ---------- */
 document.addEventListener('click',function(ev){
   var t=ev.target.closest?ev.target.closest('[data-act]'):null;
   if(!t) return;
   var act=t.getAttribute('data-act');
+  if(act==='k-toggle'){
+    var j=+t.getAttribute('data-j'), kd=khatmaData();
+    if(kd.done.indexOf(j)>-1){ kd.done=kd.done.filter(function(x){return x!==j}) }
+    else { kd.done.push(j); kd.done.sort(function(a,b){return a-b}); if(!kd.start) kd.start=todayIso(state.tz) }
+    khatmaSave(kd); renderKhatma();
+    if(kd.done.length===30) toast('مبروك! ختمت القرآن 🎉');
+    return;
+  }
+  if(act==='k-reset'){ khatmaSave({done:[],start:null}); renderKhatma(); toast('ابدأ ختمة جديدة'); return }
+  if(act==='k-wird'){
+    var kiso=todayIso(state.tz), krow=ramadanRow(kiso), kon=S(wirdKey(kiso))==='1';
+    S(wirdKey(kiso),kon?'0':'1');
+    if(!kon){
+      var kd2=khatmaData(), juzs=[];
+      if(krow){ var pl=wirdPlan(krow.h); for(var z=pl.from;z<=pl.to;z++) juzs.push(z) } else juzs=[khatmaCur(kd2)];
+      juzs.forEach(function(x){ if(kd2.done.indexOf(x)<0) kd2.done.push(x) });
+      kd2.done.sort(function(a,b){return a-b}); if(!kd2.start) kd2.start=kiso;
+      khatmaSave(kd2); toast('تم ✓ الورد والجزء محسوبين');
+    } else toast('اتشال ورد النهاردة');
+    renderKhatma(); return;
+  }
+  if(act==='sb-add'){
+    var sd=sebhaData(), sit=sebhaItem(sd.k), sv=+(sd.n[sd.k]||0)+1;
+    sd.n[sd.k]=sv; sebhaSave(sd);
+    haptic(sv===sit.target?70:12);
+    renderSebha();
+    if(sv===sit.target) toast('كمّلت '+ar(sit.target)+' — تقبّل الله');
+    return;
+  }
+  if(act==='sb-pick'){ var sd2=sebhaData(); sd2.k=t.getAttribute('data-k'); sebhaSave(sd2); renderSebha(); return }
+  if(act==='sb-reset'){ var sd3=sebhaData(); sd3.n[sd3.k]=0; sebhaSave(sd3); renderSebha(); haptic(30); toast('اتصفّر العدّاد'); return }
+  if(act==='q-enable'){ qiblaEnable(); return }
+  if(act==='goto-sebha'){ location.hash='#sebha'; return }
+  if(act==='goto-qibla'){ location.hash='#qibla'; return }
+  if(act==='goto-more'){ location.hash='#more'; return }
   if(act==='azcat'){ state.azCat=t.getAttribute('data-cat'); S('azcat',state.azCat); renderAzkar(); return }
   if(act==='count'){
     var cat=t.getAttribute('data-cat'),id=t.getAttribute('data-id'),rep=+t.getAttribute('data-rep');

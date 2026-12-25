@@ -184,11 +184,11 @@ main{position:relative;z-index:1;padding:14px 14px calc(84px + env(safe-area-ins
 .state p{font-size:12.5px;line-height:1.9;margin-bottom:14px}
 
 /* nav */
-.nav{position:fixed;inset-inline:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(6,1fr);
+.nav{position:fixed;inset-inline:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(7,1fr);
   background:rgba(6,20,15,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line2);
   padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
-.nav-a{display:grid;justify-items:center;gap:2px;padding:6px 1px;color:var(--muted);font-size:9.5px;border-radius:12px;min-height:44px;align-content:center}
-.nav-a svg{width:19px;height:19px}
+.nav-a{display:grid;justify-items:center;gap:2px;padding:6px 0;color:var(--muted);font-size:8.8px;border-radius:12px;min-height:44px;align-content:center;white-space:nowrap}
+.nav-a svg{width:18px;height:18px}
 .nav-a.is-on{color:var(--gold)}
 .nav-a.is-on span{font-weight:700}
 
@@ -209,7 +209,7 @@ body.offline .offline-chip{display:inline-flex}
 .ims-card .big.days{font-size:32px;letter-spacing:0}
 
 /* wird */
-.wird-hero{border-radius:22px;padding:16px 16px 30px;background:linear-gradient(158deg,#1a4636,#0f2f24 60%,#0a2119);border:1px solid rgba(232,200,132,.26);box-shadow:0 16px 40px rgba(0,0,0,.45);margin-bottom:12px}
+.wird-hero{position:relative;border-radius:22px;padding:16px 16px 30px;background:linear-gradient(158deg,#1a4636,#0f2f24 60%,#0a2119);border:1px solid rgba(232,200,132,.26);box-shadow:0 16px 40px rgba(0,0,0,.45);margin-bottom:12px}
 .wird-hero .lab{font-size:12px;color:rgba(245,241,230,.72)}
 .wird-hero .juz{display:flex;align-items:baseline;gap:8px;margin-top:6px}
 .wird-hero .juz b{font-size:34px;color:var(--gold);line-height:1}
@@ -270,3 +270,61 @@ input[type=time]{background:rgba(255,255,255,.06);border:1px solid var(--line2);
 .mosque-strip .mosque-name{bottom:6px;color:rgba(245,232,198,.92);text-shadow:0 1px 3px rgba(0,0,0,.8)}
 .hero .mosque-name,.ims-card .mosque-name,.wird-hero .mosque-name{color:rgba(245,232,198,.8);text-shadow:0 1px 3px rgba(0,0,0,.75);bottom:6px}
 .hero .pat{opacity:.03}
+
+/* ---------- khatma ---------- */
+.k-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:4px}
+.k-cell{position:relative;aspect-ratio:1;border-radius:11px;display:grid;place-items:center;font-size:12.5px;
+  background:rgba(255,255,255,.05);border:1px solid var(--line2);color:var(--muted);min-height:44px}
+.k-cell i{position:absolute;top:1px;inset-inline-end:4px;font-style:normal;font-size:8px;color:#0a211a}
+.k-cell.on{background:linear-gradient(160deg,rgba(232,200,132,.55),rgba(232,200,132,.28));
+  border-color:rgba(232,200,132,.6);color:#0a211a;font-weight:700}
+.k-cell.cur{outline:2px solid var(--gold);outline-offset:1px;color:var(--gold);font-weight:700}
+
+/* sub screens + hub */
+.sub-head{display:flex;align-items:center;gap:10px;margin:2px 2px 12px}
+.sub-head h2{font-size:16px;font-weight:700}
+.sub-head .btn{min-height:36px;padding:0 12px;font-size:12px}
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.hub-card{display:grid;justify-items:center;gap:2px;text-align:center;padding:13px;border-radius:16px;
+  background:linear-gradient(165deg,var(--card2),var(--card));border:1px solid var(--line2);box-shadow:var(--shadow)}
+.hub-ic{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--gold);
+  background:rgba(232,200,132,.12);border:1px solid var(--line);margin-bottom:4px}
+.hub-ic svg{width:19px;height:19px}
+.hub-card b{font-size:13.5px;font-weight:700}
+.hub-card small{font-size:11px;color:var(--muted);line-height:1.5}
+
+/* sebha */
+.sb-btn{position:relative;width:min(76vw,290px);aspect-ratio:1;margin:6px auto 14px;display:grid;place-items:center;
+  align-content:center;border-radius:50%;
+  background:radial-gradient(circle at 50% 28%,#17503c,#0b2419 72%);
+  border:1px solid rgba(232,200,132,.3);box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.05);
+  touch-action:manipulation}
+.sb-btn:active{transform:scale(.985)}
+.sb-ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.sb-track{fill:none;stroke:rgba(255,255,255,.07);stroke-width:9}
+.sb-fill{fill:none;stroke:var(--gold);stroke-width:9;stroke-linecap:round;transition:stroke-dashoffset .25s}
+.sb-n{font-size:54px;color:var(--gold);line-height:1.05}
+.sb-lbl{font-size:15px;margin-top:4px}
+.sb-sub{font-size:10.5px;color:var(--muted);margin-top:2px}
+
+/* qibla */
+.q-card{display:grid;justify-items:center;gap:12px}
+.q-dial{width:min(72vw,270px);aspect-ratio:1;border-radius:50%;padding:10px;
+  background:radial-gradient(circle at 50% 35%,rgba(23,80,60,.92),rgba(8,30,22,.96));
+  border:1px solid rgba(232,200,132,.28);box-shadow:0 16px 40px rgba(0,0,0,.5)}
+.q-face{position:relative;width:100%;height:100%;border-radius:50%;border:1px dashed rgba(232,200,132,.22)}
+.q-dir{position:absolute;font-size:10px;color:var(--muted)}
+.q-n{top:3px;left:50%;transform:translateX(-50%)}
+.q-s{bottom:3px;left:50%;transform:translateX(-50%)}
+.q-e{right:6px;top:50%;transform:translateY(-50%)}
+.q-w{left:6px;top:50%;transform:translateY(-50%)}
+.q-needle{position:absolute;inset:0;display:grid;justify-items:center;align-content:start;padding-top:11%;
+  color:var(--gold);transform-origin:50% 50%;transition:transform .12s linear}
+.q-needle svg{width:32px;height:32px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.q-needle span{font-size:9px;color:var(--gold);margin-top:1px}
+.q-hub{position:absolute;left:50%;top:50%;width:10px;height:10px;border-radius:50%;background:var(--gold);
+  transform:translate(-50%,-50%);box-shadow:0 0 0 6px rgba(232,200,132,.12)}
+.q-info{display:flex;gap:8px;width:100%}
+.q-info div{flex:1;text-align:center;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line2)}
+.q-info b{display:block;font-size:16px;color:var(--gold)}
+.q-info span{font-size:10px;color:var(--muted)}
