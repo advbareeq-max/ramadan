@@ -26,20 +26,32 @@ var ICONS={
   pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/></svg>'
 };
 
-/* ---------- decorative svg assets (inline, no external files) ---------- */
-var SVG_SKY='<svg class="sky" viewBox="0 0 390 84" preserveAspectRatio="none" aria-hidden="true" focusable="false">'+
-  '<g fill="currentColor">'+
-  '<rect x="0" y="70" width="390" height="14"/>'+
-  '<path d="M26 70V40h6v30zM29 40c0-4 2.6-6.6 6-6.6S41 36 41 40z"/>'+
-  '<path d="M62 70V46a22 22 0 0 1 44 0v24z"/>'+
-  '<path d="M110 70V52h10v18z"/>'+
-  '<path d="M140 70V34c0-18 14-30 30-30s30 12 30 30v36z"/>'+
-  '<path d="M200 70c0-3.6 1.2-6.4 3-8.6 1.8 2.2 3 5 3 8.6z"/>'+
-  '<path d="M228 70V48a18 18 0 0 1 36 0v22z"/>'+
-  '<path d="M276 70V42h6v28zM279 42c0-4 2.6-6.6 6-6.6S291 38 291 42z"/>'+
-  '<path d="M308 70V50a16 16 0 0 1 32 0v20z"/>'+
-  '<path d="M348 70V38h6v32z"/>'+
-  '</g></svg>';
+
+/* ---------- historic Cairo mosque line drawings (inline SVG) ---------- */
+var MOSQUES={
+  azhar:{name:'الجامع الأزهر',svg:'<svg class="mosque" viewBox="0 0 390 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"><path d="M18 112h354"/><path d="M28 112V86h30v26"/><path d="M35 112V96a8 8 0 0 1 16 0v16"/><path d="M58 112V96a8 8 0 0 1 16 0v16"/><path d="M88 112V80c0-15 11-25 25-25s25 10 25 25v32"/><path d="M113 55v-7"/><path d="M96 112V94a8 8 0 0 1 16 0v18"/><path d="M112 112V94a8 8 0 0 1 16 0v18"/><path d="M150 112V74c0-18 13-29 29-29s29 11 29 29v38"/><path d="M179 45v-8"/><path d="M158 112V92a9 9 0 0 1 18 0v20"/><path d="M176 112V92a9 9 0 0 1 18 0v20"/><path d="M212 112V88h40v24"/><path d="M220 112V98a8 8 0 0 1 16 0v14"/><path d="M238 112V98a8 8 0 0 1 16 0v14"/><path d="M300 112V60h12v52"/><path d="M296 60h20"/><path d="M298 44h16v16h-16z"/><path d="M296 44h20"/><path d="M300 28h12v16h-12z"/><path d="M298 28h16"/><path d="M306 12l6 16h-12z"/><path d="M344 112V84h28v28"/><path d="M352 112V96a9 9 0 0 1 16 0v16"/></g></svg>'},
+  sultan:{name:'مسجد السلطان حسن',svg:'<svg class="mosque" viewBox="0 0 390 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"><path d="M18 112h354"/><path d="M120 112V64h34v48"/><path d="M127 112V82a10 10 0 0 1 20 0v30"/><path d="M160 112V78c0-19 15-31 32-31s32 12 32 31v34"/><path d="M192 47v-9"/><path d="M170 112V94a10 10 0 0 1 20 0v18"/><path d="M194 112V94a10 10 0 0 1 20 0v18"/><path d="M230 112V86h44v26"/><path d="M238 112V98a9 9 0 0 1 18 0v14"/><path d="M258 112V98a9 9 0 0 1 18 0v14"/><path d="M74 112V54h12v58"/><path d="M70 54h20"/><path d="M72 36h16v18h-16z"/><path d="M70 36h20"/><path d="M74 20h12v16h-12z"/><path d="M72 20h16"/><path d="M80 4l7 16h-14z"/><path d="M304 112V54h12v58"/><path d="M300 54h20"/><path d="M302 36h16v18h-16z"/><path d="M300 36h20"/><path d="M304 20h12v16h-12z"/><path d="M302 20h16"/><path d="M310 4l7 16h-14z"/><path d="M330 112V88h30v24"/><path d="M338 112V100a8 8 0 0 1 14 0v12"/></g></svg>'},
+  amr:{name:'مسجد عمرو بن العاص',svg:'<svg class="mosque" viewBox="0 0 390 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"><path d="M18 112h354"/><path d="M40 112V88h300v24"/><path d="M48 112V96a9 9 0 0 1 18 0v16"/><path d="M74 112V96a9 9 0 0 1 18 0v16"/><path d="M100 112V96a9 9 0 0 1 18 0v16"/><path d="M126 112V96a9 9 0 0 1 18 0v16"/><path d="M152 112V96a9 9 0 0 1 18 0v16"/><path d="M178 112V96a9 9 0 0 1 18 0v16"/><path d="M204 112V96a9 9 0 0 1 18 0v16"/><path d="M230 112V96a9 9 0 0 1 18 0v16"/><path d="M256 112V96a9 9 0 0 1 18 0v16"/><path d="M282 112V96a9 9 0 0 1 18 0v16"/><path d="M308 112V96a9 9 0 0 1 18 0v16"/><path d="M60 88V76c0-11 8-18 18-18s18 7 18 18v12"/><path d="M86 58v-6"/><path d="M170 88V72c0-14 11-23 24-23s24 9 24 23v16"/><path d="M193 49v-7"/><path d="M286 88V76c0-11 8-18 18-18s18 7 18 18v12"/><path d="M303 58v-6"/><path d="M348 112V50h11v62"/><path d="M344 50h19"/><path d="M346 34h15v16h-15z"/><path d="M344 34h19"/><path d="M354 18l6 16h-12z"/></g></svg>'},
+  hussein:{name:'مسجد الحسين',svg:'<svg class="mosque" viewBox="0 0 390 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"><path d="M18 112h354"/><path d="M96 112V66h180v46"/><path d="M110 112V92a10 10 0 0 1 20 0v20"/><path d="M138 112V92a10 10 0 0 1 20 0v20"/><path d="M166 112V92a10 10 0 0 1 20 0v20"/><path d="M194 112V92a10 10 0 0 1 20 0v20"/><path d="M222 112V92a10 10 0 0 1 20 0v20"/><path d="M250 112V92a10 10 0 0 1 20 0v20"/><path d="M150 66V46c0-19 14-32 31-32s31 13 31 32v20"/><path d="M181 14v-6"/><path d="M177 8a6 6 0 1 0 8 0"/><path d="M64 112V58h11v54"/><path d="M60 58h19"/><path d="M62 42h15v16H62z"/><path d="M60 42h19"/><path d="M66 26h7v16h-7z"/><path d="M64 26h11"/><path d="M70 12l6 14H64z"/><path d="M300 112V58h11v54"/><path d="M296 58h19"/><path d="M298 42h15v16h-15z"/><path d="M296 42h19"/><path d="M302 26h7v16h-7z"/><path d="M300 26h11"/><path d="M306 12l6 14h-12z"/><path d="M330 112V88h34v24"/><path d="M338 112V98a9 9 0 0 1 16 0v14"/></g></svg>'},
+  rifai:{name:'مسجد الرفاعي',svg:'<svg class="mosque" viewBox="0 0 390 120" preserveAspectRatio="xMidYMax meet" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.15" stroke-linejoin="round" stroke-linecap="round"><path d="M18 112h354"/><path d="M92 112V70h206v42"/><path d="M104 112V92a10 10 0 0 1 20 0v20"/><path d="M132 112V92a10 10 0 0 1 20 0v20"/><path d="M160 112V92a10 10 0 0 1 20 0v20"/><path d="M188 112V92a10 10 0 0 1 20 0v20"/><path d="M216 112V92a10 10 0 0 1 20 0v20"/><path d="M244 112V92a10 10 0 0 1 20 0v20"/><path d="M272 112V92a10 10 0 0 1 20 0v20"/><path d="M152 70V50c0-20 15-33 32-33s32 13 32 33v20"/><path d="M184 17v-7"/><path d="M56 112V44h12v68"/><path d="M52 44h20"/><path d="M54 26h16v18H54z"/><path d="M52 26h20"/><path d="M56 10h12v16H56z"/><path d="M54 10h16"/><path d="M62 -2l6 12H56z"/><path d="M322 112V44h12v68"/><path d="M318 44h20"/><path d="M320 26h16v18h-16z"/><path d="M318 26h20"/><path d="M322 10h12v16h-12z"/><path d="M320 10h16"/><path d="M328 -2l6 12h-12z"/></g></svg>'}
+};
+var MOSQUE_ORDER=['azhar','sultan','amr','hussein'];
+function dayKey(){
+  var iso=todayIso(state.tz).split('-');
+  return Math.floor(Date.UTC(+iso[0],+iso[1]-1,+iso[2])/86400000);
+}
+function mosqueFor(kind){
+  if(kind==='prayer') return MOSQUE_ORDER[dayKey()%MOSQUE_ORDER.length];
+  if(kind==='imsakiya') return 'azhar';
+  if(kind==='wird') return 'amr';
+  if(kind==='azkar') return 'hussein';
+  return 'rifai';
+}
+function mosqueMarkup(kind){
+  var k=mosqueFor(kind), m=MOSQUES[k];
+  return m.svg+'<span class="mosque-name">'+m.name+'</span>';
+}
+
 var SVG_LANTERN='<svg class="lamp" viewBox="0 0 24 32" aria-hidden="true" focusable="false">'+
   '<path d="M12 1v3" stroke="currentColor" stroke-width="1.4" fill="none"/>'+
   '<path d="M9.5 5h5l.6 2h-6.2z" fill="currentColor"/>'+
@@ -226,7 +238,7 @@ function renderPrayer(){
   var cd=nx?fmtCd(nx.date-now):'--:--:--';
   el.innerHTML=
     '<div class="hero">'+
-      '<div class="pat" aria-hidden="true"></div>'+SVG_SKY+
+      '<div class="pat" aria-hidden="true"></div>'+mosqueMarkup('prayer')+
       '<div class="hero-top"><div>'+
         '<div class="hero-lab">'+(nx&&nx.tomorrow?'فجر بكرة':'الصلاة الجاية')+'</div>'+
         '<div class="hero-prayer"><b>'+(nx?nx.ar:'—')+'</b><i class="num">'+(nx?ar(nx.hm):'')+'</i></div>'+
@@ -299,7 +311,7 @@ function renderImsakiya(){
     '</div>';
   }).join('');
   el.innerHTML=
-    '<div class="ims-top"><div class="ims-card">'+head+cdHtml+'</div></div>'+
+    '<div class="ims-top"><div class="ims-card">'+mosqueMarkup('imsakiya')+head+cdHtml+'</div></div>'+
     orn()+
     '<div class="sec-title"><h2>إمساكية رمضان '+ar(1448)+'</h2><span>'+ar(D.ramadan.days.length)+' يوم — القاهرة</span></div>'+
     '<div>'+list+'</div>'+
@@ -329,6 +341,7 @@ function renderAzkar(){
   }).join('');
   var pct=Math.round(done/cat.items.length*100);
   el.innerHTML=
+    '<div class="mosque-strip">'+mosqueMarkup('azkar')+'</div>'+
     '<div class="chips">'+D.azkar.map(function(c){return '<button class="chip'+(c.id===cat.id?' on':'')+'" data-act="azcat" data-cat="'+c.id+'">'+c.title+'</button>'}).join('')+'</div>'+
     '<div class="prog"><div class="prog-bar"><i style="width:'+pct+'%"></i></div><span>'+ar(done)+' من '+ar(cat.items.length)+' خلصت</span></div>'+
     items+
@@ -338,7 +351,8 @@ function renderAzkar(){
 function renderDuas(){
   var el=$('#s-duas');
   if(!D.duas.length||!D.duas.some(function(g){return g.items&&g.items.length})){ el.innerHTML=emptyState('مفيش أدعية متاحة','البيانات مش محمّلة في النسخة دي.'); return }
-  el.innerHTML=D.duas.map(function(g){
+  el.innerHTML='<div class="mosque-strip">'+mosqueMarkup('duas')+'</div>'+
+    D.duas.map(function(g){
     return '<div class="dua-h"><h3>'+g.title+'</h3><i></i></div>'+
       '<div class="dua-src">'+esc(g.src)+'</div>'+
       g.items.map(function(it){
@@ -408,7 +422,7 @@ function renderWird(){
   if(row){
     var p=wirdPlan(row.h);
     var isDone=S(wirdKey(iso))==='1';
-    hero='<div class="wird-hero">'+
+    hero='<div class="wird-hero">'+mosqueMarkup('wird')+
       '<div class="lab">ورد اليوم — '+ar(row.h)+' رمضان</div>'+
       '<div class="juz"><b>'+p.label+'</b><span>'+(p.from!==p.to?'جزءين':'جزء واحد')+'</span></div>'+
       '<div class="plan">خطة الختمة: ٣٠ جزء على ٢٩ يوم — أول يوم جزءين (١ و٢)، وبعدها جزء كل يوم.</div>'+
@@ -416,7 +430,7 @@ function renderWird(){
     '</div>';
   }else{
     var start=D.ramadan.days[0].date, dd=diffDays(iso,start);
-    hero='<div class="wird-hero">'+
+    hero='<div class="wird-hero">'+mosqueMarkup('wird')+
       '<div class="lab">ورد القرآن — رمضان '+ar(1448)+'</div>'+
       '<div class="juz"><b>'+(dd>0?ar(dd)+' يوم':'')+'</b><span>'+(dd>0?'باقي على بداية الورد':'')+'</span></div>'+
       '<div class="plan">خطة الختمة: ٣٠ جزء على ٢٩ يوم — أول يوم جزءين (١ و٢)، وبعدها جزء كل يوم. الورد بيبدأ '+weekdayAr(start)+' '+ar(+start.slice(8,10))+' '+D.monthsAr[+start.slice(5,7)-1]+'.</div>'+
