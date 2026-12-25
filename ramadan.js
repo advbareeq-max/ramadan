@@ -25,10 +25,45 @@ var ICONS={
   night:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M20.5 14.4A8.6 8.6 0 0 1 9.6 3.5a8.8 8.8 0 1 0 10.9 10.9z"/><path d="M16.5 4.2l.5 1.4 1.4.5-1.4.5-.5 1.4-.5-1.4-1.4-.5 1.4-.5z"/></svg>',
   pin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 1 0-13 0C5.5 15 12 21 12 21z"/><circle cx="12" cy="10" r="2.4"/></svg>'
 };
+
+/* ---------- decorative svg assets (inline, no external files) ---------- */
+var SVG_SKY='<svg class="sky" viewBox="0 0 390 84" preserveAspectRatio="none" aria-hidden="true" focusable="false">'+
+  '<g fill="currentColor">'+
+  '<rect x="0" y="70" width="390" height="14"/>'+
+  '<path d="M26 70V40h6v30zM29 40c0-4 2.6-6.6 6-6.6S41 36 41 40z"/>'+
+  '<path d="M62 70V46a22 22 0 0 1 44 0v24z"/>'+
+  '<path d="M110 70V52h10v18z"/>'+
+  '<path d="M140 70V34c0-18 14-30 30-30s30 12 30 30v36z"/>'+
+  '<path d="M200 70c0-3.6 1.2-6.4 3-8.6 1.8 2.2 3 5 3 8.6z"/>'+
+  '<path d="M228 70V48a18 18 0 0 1 36 0v22z"/>'+
+  '<path d="M276 70V42h6v28zM279 42c0-4 2.6-6.6 6-6.6S291 38 291 42z"/>'+
+  '<path d="M308 70V50a16 16 0 0 1 32 0v20z"/>'+
+  '<path d="M348 70V38h6v32z"/>'+
+  '</g></svg>';
+var SVG_LANTERN='<svg class="lamp" viewBox="0 0 24 32" aria-hidden="true" focusable="false">'+
+  '<path d="M12 1v3" stroke="currentColor" stroke-width="1.4" fill="none"/>'+
+  '<path d="M9.5 5h5l.6 2h-6.2z" fill="currentColor"/>'+
+  '<path d="M7.5 8h9l1.5 3v12l-1.5 3h-9L6 23V11z" fill="none" stroke="currentColor" stroke-width="1.3"/>'+
+  '<path d="M10 12h4v10h-4z" fill="currentColor" opacity=".45"/>'+
+  '<path d="M9 27h6l-1 3h-4z" fill="currentColor"/>'+
+  '</svg>';
+var SVG_STAR='<svg class="mini" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 2.6l2.4 6.9 7 .2-5.6 4.2 2 6.8L12 16.6 6.2 20.7l2-6.8L2.6 9.7l7-.2z" fill="currentColor"/></svg>';
+function orn(){return '<div class="orn" aria-hidden="true"><span></span>'+SVG_STAR+'<span></span></div>'}
+
 var AR_DIGITS='٠١٢٣٤٥٦٧٨٩';
 function ar(s){return String(s).replace(/[0-9]/g,function(d){return AR_DIGITS[+d]})}
 function p2(n){return (n<10?'0':'')+n}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+
+
+/* inject styles that older cached CSS may miss */
+(function(){
+  var css='.tp{display:inline-flex;gap:4px;align-items:center;direction:rtl}'
+    +'.tp select{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.07);color:#f5f1e6;'
+    +'border-radius:10px;padding:8px 6px;font-family:inherit;font-size:13.5px;min-height:44px;min-width:56px;text-align:center}'
+    +'.tp select:focus{outline:2px solid #e8c884;outline-offset:1px}';
+  var st=document.createElement('style'); st.textContent=css; document.head.appendChild(st);
+})();
 
 /* ---------- storage ---------- */
 function S(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null}}
@@ -191,6 +226,7 @@ function renderPrayer(){
   var cd=nx?fmtCd(nx.date-now):'--:--:--';
   el.innerHTML=
     '<div class="hero">'+
+      '<div class="pat" aria-hidden="true"></div>'+SVG_SKY+
       '<div class="hero-top"><div>'+
         '<div class="hero-lab">'+(nx&&nx.tomorrow?'فجر بكرة':'الصلاة الجاية')+'</div>'+
         '<div class="hero-prayer"><b>'+(nx?nx.ar:'—')+'</b><i class="num">'+(nx?ar(nx.hm):'')+'</i></div>'+
@@ -198,6 +234,7 @@ function renderPrayer(){
       (cur?'<span class="pill gold">الحالية: '+cur.ar+'</span>':'')+
       '</div>'+
       '<div class="hero-cd"><span class="sm">باقي</span><span class="big num" id="cdMain">'+cd+'</span></div>'+
+      '<span class="lamp-wrap" aria-hidden="true">'+SVG_LANTERN+'</span>'+
       '<div class="hero-meta">'+
         '<span class="pill">'+ICONS.pin+esc(state.label)+'</span>'+
         '<span class="pill offline-chip">أوفلاين</span>'+
@@ -205,6 +242,7 @@ function renderPrayer(){
     '</div>'+
     '<div class="daterow"><div><div class="d2">'+weekdayAr(iso)+' '+hijriAr(iso)+'</div><div class="d1">'+gregAr(iso)+'</div></div>'+
       '<button class="locbtn" data-act="locate">'+ICONS.pin+'حدّد موقعي</button></div>'+
+    orn()+
     '<div class="card"><div class="plist">'+rows+'</div></div>'+
     '<div class="card" style="margin-top:12px"><div class="about">'+
       '<b>طريقة الحساب:</b> الهيئة المصرية العامة للمساحة — من بيانات <a href="'+D.source.url+'" target="_blank" rel="noopener">Aladhan</a>.<br>'+
@@ -262,6 +300,7 @@ function renderImsakiya(){
   }).join('');
   el.innerHTML=
     '<div class="ims-top"><div class="ims-card">'+head+cdHtml+'</div></div>'+
+    orn()+
     '<div class="sec-title"><h2>إمساكية رمضان '+ar(1448)+'</h2><span>'+ar(D.ramadan.days.length)+' يوم — القاهرة</span></div>'+
     '<div>'+list+'</div>'+
     '<div class="dua-src">التواريخ على تقويم أم القرى كما في بيانات Aladhan. بداية رمضان في مصر بتتحدد بالرؤية، وممكن تختلف يوم قبل أو بعد.</div>';
@@ -386,6 +425,7 @@ function renderWird(){
   var remindOn=S('remindOn')==='1';
   var rTime=S('remindTime')||defaultRemindTime();
   el.innerHTML=hero+
+    orn()+
     '<div class="card">'+
       '<div class="wird-stat"><div><b>'+ar(pct)+'٪</b><span>من الختمة</span></div>'+
         '<div><b>'+ar(done)+'</b><span>يوم خلصت</span></div>'+
