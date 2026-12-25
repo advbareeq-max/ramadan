@@ -544,7 +544,7 @@ async function enableRemind(){
 
 /* ---------- routing ---------- */
 var TABS=['prayer','imsakiya','wird','khatma','azkar','duas','more'];
-var SUBS=['sebha','qibla'];
+var SUBS=['sebha','qibla','zakat','qadr','hadith','suhoor'];
 var SCREENS=TABS.concat(SUBS);
 function route(){
   var tab=(location.hash||'#prayer').replace('#','');
@@ -567,6 +567,10 @@ function route(){
   if(tab==='more') renderMore();
   if(tab==='sebha') renderSebha();
   if(tab==='qibla') renderQibla();
+  if(tab==='zakat') renderZakat();
+  if(tab==='qadr') renderQadr();
+  if(tab==='hadith') renderHadith();
+  if(tab==='suhoor') renderSuhoor();
 }
 
 /* ---------- audio ---------- */
@@ -755,7 +759,11 @@ function renderQibla(){
 /* ---------- hub cards ---------- */
 var HUB_ICON={
   sebha:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="4.6" r="2"/><circle cx="18.4" cy="8" r="2"/><circle cx="19.2" cy="15.2" r="2"/><circle cx="12" cy="19.4" r="2"/><circle cx="4.8" cy="15.2" r="2"/><circle cx="5.6" cy="8" r="2"/></svg>',
-  qibla:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.2 5-5 2.2 2.2-5z" fill="currentColor" stroke="none"/></svg>'
+  qibla:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M15.6 8.4l-2.2 5-5 2.2 2.2-5z" fill="currentColor" stroke="none"/></svg>',
+  zakat:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 9.5h12l-1.2 9a2 2 0 0 1-2 1.8H9.2a2 2 0 0 1-2-1.8z"/><path d="M9 9.5V7a3 3 0 0 1 6 0v2.5"/><path d="M12 13v4"/></svg>',
+  qadr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 3.2l1.9 5.3 5.6.2-4.5 3.4 1.6 5.4-4.6-3.3-4.6 3.3 1.6-5.4L4.5 8.7l5.6-.2z"/></svg>',
+  hadith:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5.5h14v11.2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M8.5 9h7M8.5 12.5h4.5"/></svg>',
+  suhoor:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="13" r="7"/><path d="M12 10v3.2l2 1.6M9 3.5h6M18.5 6.5l1.5-1.5"/></svg>'
 };
 function hubCard(act,t,d,icon){
   return '<button class="hub-card" data-act="'+act+'"><span class="hub-ic">'+icon+'</span><b>'+t+'</b><small>'+d+'</small></button>';
@@ -764,7 +772,200 @@ function hubHtml(){
   return '<div class="hub">'+
     hubCard('goto-sebha','السبحة','عدّاد تسبيح بيحفظ العدد',HUB_ICON.sebha)+
     hubCard('goto-qibla','القبلة','بوصلة بتشاور على الكعبة',HUB_ICON.qibla)+
+    hubCard('goto-zakat','زكاة الفطر','حاسبة بعدد الأفراد',HUB_ICON.zakat)+
+    hubCard('goto-qadr','العشر الأواخر','أدعية وأعمال ليلة القدر',HUB_ICON.qadr)+
+    hubCard('goto-hadith','حديث اليوم','وفقه الصيام',HUB_ICON.hadith)+
+    hubCard('goto-suhoor','منبه السحور','تنبيه قبل الإمساك',HUB_ICON.suhoor)+
   '</div>';
+}
+
+
+/* ---------- zakat al-fitr ---------- */
+function zakatData(){
+  var d=SJ('zakat',null)||{};
+  var n=parseInt(d.n,10); if(!(n>0)) n=1;
+  var p=parseFloat(d.price); if(!(p>0)) p=35;
+  return {n:n,price:p};
+}
+function zakatSave(d){ S('zakat',JSON.stringify(d)) }
+function renderZakat(){
+  var el=$('#s-zakat');
+  var z=zakatData(), total=Math.round(z.n*z.price*100)/100;
+  el.innerHTML=
+    '<div class="sub-head"><button class="btn ghost" data-act="goto-more">رجوع</button><h2>زكاة الفطر</h2></div>'+
+    '<div class="wird-hero">'+mosqueMarkup('khatma')+
+      '<div class="lab">الإجمالي المستحق</div>'+
+      '<div class="juz"><b class="num">'+ar(total)+'</b><span>جنيه</span></div>'+
+      '<div class="plan">'+ar(z.n)+' فرد × '+ar(z.price)+' جنيه للفرد</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="set-row"><div class="t"><b>عدد الأفراد</b><small>انت ومن تعولهم</small></div>'+
+        '<div class="zk-step"><button class="btn ghost" data-act="z-n" data-d="-1" aria-label="أقل">−</button><b class="num">'+ar(z.n)+'</b><button class="btn ghost" data-act="z-n" data-d="1" aria-label="أكثر">+</button></div></div>'+
+      '<div class="set-row"><div class="t"><b>سعر الفرد</b><small>بالجنيه المصري — تقدر تغيّره</small></div>'+
+        '<input id="zPrice" type="number" inputmode="decimal" min="1" step="1" value="'+z.price+'"></div>'+
+      '<div class="set-row"><div class="t"><b>الوقت</b><small>تُخرج قبل صلاة العيد، ويجوز قبلها بيوم أو يومين</small></div></div>'+
+    '</div>'+
+    '<div class="dua-src">دار الإفتاء المصرية حدّدت قيمة زكاة الفطر لسنة ١٤٤٧هـ (٢٠٢٦م) بـ ٣٥ جنيهًا كحدٍّ أدنى عن كل فرد، مع استحباب الزيادة، وأجازت إخراجها قيمةً نقدية. القيمة هنا افتراضية — غيّرها للقيمة اللي تعلنها الدار لرمضان ١٤٤٨. المصدر: <a href="https://www.dar-alifta.org/ar/articles/details/11042" target="_blank" rel="noopener">دار الإفتاء المصرية</a>.</div>';
+}
+
+/* ---------- last ten nights ---------- */
+var QADR_DUAS=[
+  {t:'اللهم إنك عفوٌّ كريمٌ تحبُّ العفوَ فاعفُ عني',src:'سنن الترمذي ٣٥١٣ — عن عائشة رضي الله عنها، وهو الدعاء الذي علّمها النبي ﷺ تقوله إن أدركت ليلة القدر'},
+  {t:'رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ',src:'سورة البقرة ٢٠١'},
+  {t:'اللهم إنك تعلم سِرِّي وعلانيتي فاقبل معذرتي، وتعلم حاجتي فأعطني سؤلي',src:'دعاء مأثور'},
+  {t:'اللهم أعتِق رقبتي من النار، واجعلني من عتقائك في هذا الشهر',src:'دعاء'}
+];
+var QADR_ACTS=[
+  'إحياء الليالي الوترية بالصلاة والذكر: ٢١، ٢٣، ٢٥، ٢٧، ٢٩.',
+  'الإكثار من «اللهم إنك عفوٌّ كريمٌ تحبُّ العفوَ فاعفُ عني».',
+  'الاعتكاف في المسجد لو تقدر، ولو ساعات.',
+  'الصدقة — ولو قليلة — كل ليلة من العشر.',
+  'ختم القرآن أو مراجعة الورد اليومي.',
+  'صلة الرحم وإطعام الطعام.'
+];
+function renderQadr(){
+  var el=$('#s-qadr');
+  el.innerHTML=
+    '<div class="sub-head"><button class="btn ghost" data-act="goto-more">رجوع</button><h2>العشر الأواخر</h2></div>'+
+    '<div class="wird-hero">'+mosqueMarkup('khatma')+
+      '<div class="lab">ليلة القدر</div>'+
+      '<div class="juz"><b class="ph">خيرٌ من ألف شهر</b></div>'+
+      '<div class="plan">العشر الأواخر تبدأ من ليلة ٢١ رمضان. النبي ﷺ كان يجتهد فيها ما لا يجتهد في غيرها، وقال: «تحرَّوا ليلةَ القدرِ في العشرِ الأواخرِ من رمضان» (البخاري ٢٠٢٠). وأرجى لياليها الأوتار: ٢١، ٢٣، ٢٥، ٢٧، ٢٩.</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="dua-h"><h3>أعمال العشر</h3><i></i></div>'+
+      QADR_ACTS.map(function(a){return '<div class="set-row"><div class="t"><small>'+esc(a)+'</small></div></div>'}).join('')+
+    '</div>'+
+    '<div class="dua-h"><h3>أدعية</h3><i></i></div>'+
+    QADR_DUAS.map(function(d){
+      return '<article class="dua"><p>'+esc(d.t)+'</p><span class="rep">'+esc(d.src)+'</span></article>';
+    }).join('')+
+    '<div class="dua-src">الدعاء في العشر الأواخر مفتوح، وأفضل ما تُلحّ فيه دعاء العفو. اجتهد وأكثر من الاستغفار.</div>';
+}
+
+/* ---------- hadith of the day + fasting fiqh ---------- */
+var HADITHS=[
+  {t:'مَن صامَ رمضانَ إيمانًا واحتسابًا، غُفِرَ له ما تقدَّمَ من ذنبِه',src:'متفق عليه — البخاري ٣٨، مسلم ٧٦٠'},
+  {t:'مَن قامَ رمضانَ إيمانًا واحتسابًا، غُفِرَ له ما تقدَّمَ من ذنبِه',src:'متفق عليه — البخاري ٣٧، مسلم ٧٥٩'},
+  {t:'قال اللهُ: كلُّ عملِ ابنِ آدمَ له، إلا الصيامَ فإنه لي وأنا أجزي به، والصيامُ جُنَّةٌ',src:'متفق عليه — البخاري ١٨٩٤، مسلم ١١٥١'},
+  {t:'للصائمِ فرحتانِ: فرحةٌ حين يُفطِر، وفرحةٌ حين يلقى ربَّه',src:'متفق عليه'},
+  {t:'تسحَّروا، فإنَّ في السَّحورِ بركةً',src:'متفق عليه — البخاري ١٩٢٣'},
+  {t:'إنَّ في الجنةِ بابًا يقال له الرَّيَّان، يدخُلُ منه الصائمون يومَ القيامة',src:'البخاري ١٨٩٦'},
+  {t:'مَن لم يَدَعْ قولَ الزُّورِ والعملَ به، فليس لله حاجةٌ في أن يَدَعَ طعامَه وشرابَه',src:'البخاري ١٩٠٣'},
+  {t:'إذا كان أحدُكم صائمًا فليُفطِرْ على التمر، فإن لم يجدِ التمرَ فعلى الماء',src:'سنن أبي داود ٢٣٥٥'}
+];
+var FIQH=[
+  {q:'إمتى يبدأ الصيام وينتهي؟',a:'من طلوع الفجر الثاني (أذان الفجر) إلى غروب الشمس (أذان المغرب). الإمساك قبل الفجر بعشر دقايق احتياط مستحب.'},
+  {q:'النية',a:'النية شرط، ومحلها الليل قبل الفجر. نية واحدة تكفي لكل الشهر عند كثير من الفقهاء، والأفضل تجديدها كل ليلة.'},
+  {q:'اللي ياكل أو يشرب ناسيًا',a:'صومه صحيح ويُتمّه، ولا قضاء عليه؛ لأن الله أطعمه وسقاه.'},
+  {q:'اللي يفطر الصائم',a:'الأكل والشرب والجماع عمدًا، والقيء المتعمد، وخروج دم الحيض أو النفاس.'},
+  {q:'السواك ومعجون الأسنان',a:'يجوز السواك، ويجوز تفريش الأسنان مع الحذر من بلع المعجون. ولو دخل شيء من غير قصد ومن غير اختياره فلا يفطر.'},
+  {q:'الإبر والقطرة والبخاخ',a:'الإبر غير المغذية (دواء أو فيتامين في العضل أو الوريد) لا تفطر عند الجمهور، والإبر المغذية تفطر. قطرة العين والأذن وبخاخ الربو محل خلاف، والأحوط تأخيرها لليل لو تقدر.'},
+  {q:'المسافر',a:'يجوز له الفطر لو سافر سفرًا يبيح القصر، وعليه القضاء بعد رمضان.'},
+  {q:'المريض',a:'المرض المؤقت يبيح الفطر مع القضاء. المرض المزمن اللي مفيش رجاء شفاء فيه: يفدي بإطعام مسكين عن كل يوم.'},
+  {q:'الحائض والنفساء',a:'تفطران وتقضيان الصيام بعد رمضان، ولا فدية عليهما.'},
+  {q:'زكاة الفطر',a:'صاع من طعام أهل البلد (حوالي ٢.٥ كجم) عن كل فرد، ويجوز إخراجها قيمةً نقدية، ووقتها قبل صلاة العيد.'}
+];
+function renderHadith(){
+  var el=$('#s-hadith');
+  var idx=dayKey()%HADITHS.length;
+  var h=HADITHS[idx];
+  var iso=todayIso(state.tz);
+  el.innerHTML=
+    '<div class="sub-head"><button class="btn ghost" data-act="goto-more">رجوع</button><h2>حديث اليوم</h2></div>'+
+    '<div class="wird-hero">'+mosqueMarkup('khatma')+
+      '<div class="lab">'+weekdayAr(iso)+' '+hijriAr(iso)+'</div>'+
+      '<div class="had-txt">«'+esc(h.t)+'»</div>'+
+      '<div class="plan">'+esc(h.src)+'</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="dua-h"><h3>فقه الصيام</h3><i></i></div>'+
+      FIQH.map(function(f){ return '<details class="fiqh"><summary>'+esc(f.q)+'</summary><p>'+esc(f.a)+'</p></details>' }).join('')+
+    '</div>'+
+    '<div class="dua-src">الملخص ده على مذهب الجمهور ويساعدك في الأساسيات، ومش بديل عن سؤال أهل العلم في الحالات الخاصة. الأحاديث من الصحيحين والسنن بمصادرها.</div>';
+}
+
+/* ---------- suhoor alarm ---------- */
+function suhoorMins(){ var m=parseInt(S('suhoorMin'),10); if(!(m>0)) m=15; return m }
+function suhoorImsak(){
+  var iso=todayIso(state.tz), row=ramadanRow(iso);
+  if(!row) return null;
+  return {date:zoned(iso,row.t[6],C.tz),hm:row.t[6],iso:iso};
+}
+function suhoorTarget(){
+  var s=suhoorImsak(); if(!s) return null;
+  var t=new Date(s.date.getTime()-suhoorMins()*60000);
+  var now=nowT();
+  if(t<=now){
+    var iso=todayIso(state.tz), nx=ramadanRow(addDays(iso,1));
+    if(!nx) return null;
+    t=new Date(zoned(addDays(iso,1),nx.t[6],C.tz).getTime()-suhoorMins()*60000);
+  }
+  return t;
+}
+var _suhoorTimer=null;
+function scheduleSuhoor(){
+  if(_suhoorTimer){ clearTimeout(_suhoorTimer); _suhoorTimer=null }
+  if(S('suhoorOn')!=='1') return;
+  if(!('Notification' in window)||Notification.permission!=='granted') return;
+  var t=suhoorTarget(); if(!t) return;
+  var ms=t-nowT();
+  if(ms<0||ms>2147483000) return;
+  _suhoorTimer=setTimeout(function(){ notifySuhoor() },ms);
+}
+function notifySuhoor(){
+  if(S('suhoorOn')!=='1') return;
+  if(!('Notification' in window)||Notification.permission!=='granted') return;
+  var iso=todayIso(state.tz);
+  if(S('suh-notified:'+iso)==='1') return;
+  S('suh-notified:'+iso,'1');
+  var s=suhoorImsak();
+  var body='باقي '+ar(suhoorMins())+' دقيقة على الإمساك'+(s?(' ('+ar(s.hm)+')'):'')+' — كل واشرب قبل الفجر.';
+  navigator.serviceWorker.ready.then(function(r){
+    r.showNotification('منبه السحور',{body:body,icon:'./icon-192.png',badge:'./icon-192.png',tag:'suhoor',dir:'rtl',lang:'ar'});
+  }).catch(function(){ try{ new Notification('منبه السحور',{body:body,icon:'./icon-192.png'}) }catch(e){} });
+}
+function catchUpSuhoor(){
+  if(S('suhoorOn')!=='1') return;
+  var s=suhoorImsak(); if(!s) return;
+  var t=new Date(s.date.getTime()-suhoorMins()*60000), now=nowT();
+  if(now>=t&&now<s.date) notifySuhoor();
+}
+async function enableSuhoor(){
+  if(!('Notification' in window)){ toast('المتصفح ده مش بيدعم الإشعارات'); return false }
+  var p=await Notification.requestPermission();
+  if(p!=='granted'){ toast('لازم توافق على الإشعارات من المتصفح'); return false }
+  S('suhoorOn','1');
+  try{
+    var reg=await navigator.serviceWorker.ready;
+    if('periodicSync' in reg){
+      var st=await navigator.permissions.query({name:'periodic-background-sync'});
+      if(st.state==='granted') await reg.periodicSync.register('suhoor-reminder',{minInterval:12*60*60*1000});
+    }
+  }catch(e){}
+  scheduleSuhoor(); catchUpSuhoor();
+  toast('اتفعّل منبه السحور');
+  return true;
+}
+function renderSuhoor(){
+  var el=$('#s-suhoor');
+  var on=S('suhoorOn')==='1', m=suhoorMins(), s=suhoorImsak(), t=suhoorTarget();
+  var hh=t?('0'+t.getHours()).slice(-2)+':'+('0'+t.getMinutes()).slice(-2):'';
+  el.innerHTML=
+    '<div class="sub-head"><button class="btn ghost" data-act="goto-more">رجوع</button><h2>منبه السحور</h2></div>'+
+    '<div class="wird-hero">'+mosqueMarkup('khatma')+
+      '<div class="lab">الإمساك النهاردة</div>'+
+      '<div class="juz"><b class="num">'+(s?ar(s.hm):'—')+'</b><span>'+(s?('تنبيه قبلها بـ '+ar(m)+' دقيقة'):'مفيش إمساكية النهاردة')+'</span></div>'+
+      '<div class="plan">'+(t?('التنبيه الجاي: '+ar(hh)):'منبه السحور بيشتغل خلال رمضان')+'</div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="set-row"><div class="t"><b>منبه السحور</b><small>إشعار قبل الإمساك</small></div>'+
+        '<button class="switch'+(on?' on':'')+'" data-act="suh-toggle" aria-label="منبه السحور"><i></i></button></div>'+
+      '<div class="set-row"><div class="t"><b>قبل الإمساك بـ</b><small>وقت التنبيه</small></div>'+
+        '<select id="suhMin"><option value="10"'+(m===10?' selected':'')+'>١٠ دقايق</option><option value="15"'+(m===15?' selected':'')+'>١٥ دقيقة</option><option value="20"'+(m===20?' selected':'')+'>٢٠ دقيقة</option><option value="30"'+(m===30?' selected':'')+'>٣٠ دقيقة</option></select></div>'+
+      '<div class="set-row"><div class="t"><b>الإشعارات</b><small>على أندرويد لازم تثبّت التطبيق وتوافق على الإشعارات. لو التطبيق مقفول خالص، التنبيه بيظهر أول ما تفتحه.</small></div></div>'+
+    '</div>'+
+    '<div class="dua-src">الوقت محسوب من إمساكية اليوم بنفس بيانات التطبيق، وبيتقدّم تلقائيًا لبكرة لو النهاردة فات.</div>';
 }
 
 
@@ -805,9 +1006,22 @@ document.addEventListener('click',function(ev){
   if(act==='sb-pick'){ var sd2=sebhaData(); sd2.k=t.getAttribute('data-k'); sebhaSave(sd2); renderSebha(); return }
   if(act==='sb-reset'){ var sd3=sebhaData(); sd3.n[sd3.k]=0; sebhaSave(sd3); renderSebha(); haptic(30); toast('اتصفّر العدّاد'); return }
   if(act==='q-enable'){ qiblaEnable(); return }
+  if(act==='z-n'){
+    var zd=zakatData(); zd.n=Math.max(1,Math.min(50,zd.n+(+t.getAttribute('data-d'))));
+    zakatSave(zd); renderZakat(); return;
+  }
+  if(act==='suh-toggle'){
+    if(S('suhoorOn')==='1'){ S('suhoorOn','0'); scheduleSuhoor(); renderSuhoor(); toast('اتقفل منبه السحور'); }
+    else enableSuhoor().then(function(){ renderSuhoor(); });
+    return;
+  }
   if(act==='goto-sebha'){ location.hash='#sebha'; return }
   if(act==='goto-qibla'){ location.hash='#qibla'; return }
   if(act==='goto-more'){ location.hash='#more'; return }
+  if(act==='goto-zakat'){ location.hash='#zakat'; return }
+  if(act==='goto-qadr'){ location.hash='#qadr'; return }
+  if(act==='goto-hadith'){ location.hash='#hadith'; return }
+  if(act==='goto-suhoor'){ location.hash='#suhoor'; return }
   if(act==='azcat'){ state.azCat=t.getAttribute('data-cat'); S('azcat',state.azCat); renderAzkar(); return }
   if(act==='count'){
     var cat=t.getAttribute('data-cat'),id=t.getAttribute('data-id'),rep=+t.getAttribute('data-rep');
@@ -852,6 +1066,12 @@ document.addEventListener('change',function(ev){
     toast('وقت التنبيه: '+ar(v));
     return;
   }
+  if(t&&t.id==='zPrice'){
+    var zv=parseFloat(t.value);
+    if(zv>0){ var zz=zakatData(); zz.price=zv; zakatSave(zz); }
+    renderZakat(); return;
+  }
+  if(t&&t.id==='suhMin'){ S('suhoorMin',t.value); scheduleSuhoor(); renderSuhoor(); return }
 });
 
 /* ---------- location ---------- */
@@ -900,7 +1120,7 @@ function tick(){
   if(curKey!==lastCur){ lastCur=curKey; if(!$('#s-prayer').hidden) renderPrayer(); }
 }
 setInterval(tick,1000);
-document.addEventListener('visibilitychange',function(){ if(!document.hidden){ route(); catchUpRemind(); scheduleRemind(); } });
+document.addEventListener('visibilitychange',function(){ if(!document.hidden){ route(); catchUpRemind(); scheduleRemind(); catchUpSuhoor(); scheduleSuhoor(); } });
 window.addEventListener('online',function(){document.body.classList.remove('offline');toast('رجعت الشبكة')});
 window.addEventListener('offline',function(){document.body.classList.add('offline')});
 window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__deferredPrompt=e});
@@ -910,5 +1130,5 @@ if(!navigator.onLine) document.body.classList.add('offline');
 if('serviceWorker' in navigator){
   window.addEventListener('load',function(){navigator.serviceWorker.register('./sw.js').catch(function(){})});
 }
-setHeader(); route(); tick(); scheduleRemind(); setTimeout(catchUpRemind,1200);
+setHeader(); route(); tick(); scheduleRemind(); scheduleSuhoor(); setTimeout(catchUpRemind,1200); setTimeout(catchUpSuhoor,1600);
 })();

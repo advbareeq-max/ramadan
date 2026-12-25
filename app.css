@@ -328,3 +328,21 @@ input[type=time]{background:rgba(255,255,255,.06);border:1px solid var(--line2);
 .q-info div{flex:1;text-align:center;padding:10px 4px;border-radius:14px;background:rgba(255,255,255,.04);border:1px solid var(--line2)}
 .q-info b{display:block;font-size:16px;color:var(--gold)}
 .q-info span{font-size:10px;color:var(--muted)}
+
+/* ---------- zakat / hadith / fiqh ---------- */
+.zk-step{display:flex;align-items:center;gap:8px}
+.zk-step .btn{min-height:40px;min-width:44px;padding:0 12px;justify-content:center;font-size:17px}
+.zk-step b{min-width:26px;text-align:center;color:var(--gold);font-size:17px}
+input#zPrice{width:96px;background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--txt);
+  border-radius:12px;padding:10px 12px;font-family:inherit;font-size:15px;min-height:44px;text-align:center;direction:ltr}
+select#suhMin{background:rgba(255,255,255,.06);border:1px solid var(--line2);color:var(--txt);
+  border-radius:12px;padding:9px 10px;font-family:inherit;font-size:13.5px;min-height:44px}
+.had-txt{font-size:17px;line-height:2;margin-top:8px;color:#fbf8ef}
+.fiqh{border-top:1px solid var(--line2);padding:11px 2px}
+.fiqh:first-of-type{border-top:0}
+.fiqh summary{font-size:14px;font-weight:600;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px}
+.fiqh summary::-webkit-details-marker{display:none}
+.fiqh summary::after{content:"+";color:var(--gold);font-size:16px;line-height:1}
+.fiqh[open] summary::after{content:"\2212"}
+.fiqh p{font-size:13px;color:var(--muted);line-height:1.9;margin-top:8px}
+.wird-hero .juz b.ph{font-size:24px;line-height:1.5}
