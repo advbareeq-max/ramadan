@@ -372,11 +372,8 @@ function renderMore(){
     '<div class="card">'+
       '<div class="set-row"><div class="t"><b>صوت الأذان</b><small>'+esc(SOUNDS[soundKey].title)+'</small></div>'+
         '<button class="btn" data-act="play-adhan">▶ تشغيل</button></div>'+
-      '<div class="set-row"><div class="t"><b>اختيار الصوت</b><small>الأساسي أذان الشيخ علي محمود، والبديل أذان CC0</small></div></div>'+
       '<div class="set-row"><div class="t"><b>أذان الشيخ علي محمود</b><small>'+esc(SOUNDS.ali.src)+' · <a href="'+SOUNDS.ali.link+'" target="_blank" rel="noopener">صفحة التسجيل</a></small></div>'+
-        '<button class="switch'+(soundKey==='ali'?' on':'')+'" data-act="sound-ali" aria-label="أذان الشيخ علي محمود"><i></i></button></div>'+
-      '<div class="set-row"><div class="t"><b>أذان عاقب عزيز (بديل)</b><small>'+esc(SOUNDS.cc0.src)+' · <a href="'+SOUNDS.cc0.link+'" target="_blank" rel="noopener">صفحة الملف والترخيص</a></small></div>'+
-        '<button class="switch'+(soundKey==='cc0'?' on':'')+'" data-act="sound-cc0" aria-label="أذان عاقب عزيز"><i></i></button></div>'+
+        '<span class="pill gold">الأساسي</span></div>'+
       '<div class="set-row"><div class="t"><b>الصوت مفتوح</b><small>لو قفلته، الأذان مش هيشتغل تلقائيًا وقت الصلاة</small></div>'+
         '<button class="switch'+(muted?'':' on')+'" data-act="toggle-mute" aria-label="تشغيل أو كتم الصوت"><i></i></button></div>'+
     '</div>'+
@@ -392,9 +389,10 @@ function renderMore(){
       '<br>الصور من ويكيميديا كومنز ومرخّصة للاستخدام المجاني بشرط ذكر المصدر والترخيص.'+
       '</small></div></div></div>'+
     '<div class="card"><div class="set-row"><div class="t"><b>عن التطبيق</b><small class="about">'+
+      '<b>نص المصحف:</b> Tanzil Quran Text (Uthmani) — النسخة ١.١ — رخصة CC BY 3.0، والملف متطابق مع عدد الآيات المعتمد: ١١٤ سورة / ٦٢٣٦ آية، ومطابق لعدد آيات كل سورة في جدول Tanzil الرسمي.<br>'+
       '<b>المواقيت:</b> الهيئة المصرية العامة للمساحة — من بيانات Aladhan.<br>'+
       '<b>الأذكار والأدعية:</b> «حصن المسلم» — سعيد بن علي بن وهف القحطاني.<br>'+
-      '<b>الصوت:</b> الأذان الأساسي بصوت الشيخ علي محمود من archive.org (العنصر hanyelbaik1971_hotmail_201307) والصفحة مش بتذكر ترخيص. البديل: أذان بصوت عاقب عزيز من ويكيميديا كومنز بترخيص CC0.<br>'+
+      '<b>الصوت:</b> الأذان بصوت الشيخ علي محمود من archive.org (العنصر hanyelbaik1971_hotmail_201307)، والصفحة مش بتذكر ترخيص.<br>'+
       '<b>البيانات المدمجة:</b> من '+gregAr(C.from)+' إلى '+gregAr(C.to)+'.<br>'+
       'التطبيق مجاني بالكامل، مفيش أي خدمة مدفوعة ولا إعلانات ولا تتبع.'+
       '</small></div></div>'+
@@ -543,7 +541,7 @@ async function enableRemind(){
 }
 
 /* ---------- routing ---------- */
-var TABS=['prayer','imsakiya','wird','khatma','azkar','duas','more'];
+var TABS=['prayer','imsakiya','wird','khatma','quran','azkar','duas','more'];
 var SUBS=['sebha','qibla','zakat','qadr','hadith','suhoor'];
 var SCREENS=TABS.concat(SUBS);
 function route(){
@@ -562,6 +560,7 @@ function route(){
   if(tab==='imsakiya') renderImsakiya();
   if(tab==='wird') renderWird();
   if(tab==='khatma') renderKhatma();
+  if(tab==='quran') renderQuran();
   if(tab==='azkar') renderAzkar();
   if(tab==='duas') renderDuas();
   if(tab==='more') renderMore();
@@ -576,11 +575,10 @@ function route(){
 /* ---------- audio ---------- */
 var audio=document.getElementById('adhan');
 var SOUNDS={
-  ali:{file:'./adhan-ali.mp3',title:'أذان الشيخ علي محمود',src:'تسجيل من archive.org — العنصر hanyelbaik1971_hotmail_201307 — الترخيص غير مذكور في صفحة العنصر',link:'https://archive.org/details/hanyelbaik1971_hotmail_201307',lic:'مصدره archive.org بدون بيان ترخيص'},
-  cc0:{file:'./adhan.mp3',title:'أذان بصوت عاقب عزيز',src:'Wikimedia Commons — ترخيص CC0 (ملكية عامة)',link:'https://commons.wikimedia.org/wiki/File:The_Adhan_-_Muslim_Call_to_Prayer_-_Aaqib_Azeez.mp3',lic:'CC0'}
+  ali:{file:'./adhan-ali.mp3',title:'أذان الشيخ علي محمود',src:'تسجيل من archive.org — العنصر hanyelbaik1971_hotmail_201307 — الترخيص غير مذكور في صفحة العنصر',link:'https://archive.org/details/hanyelbaik1971_hotmail_201307',lic:'مصدره archive.org بدون بيان ترخيص'}
 };
-var soundKey=S('sound')||'ali';
-if(!SOUNDS[soundKey]) soundKey='ali';
+var soundKey='ali';
+try{ S('sound','ali') }catch(e){}
 function applySound(){ audio.src=SOUNDS[soundKey].file; audio.load(); }
 applySound();
 function playAdhan(){
@@ -969,6 +967,89 @@ function renderSuhoor(){
 }
 
 
+/* ---------- mushaf (Quran reader) ---------- */
+var QURAN=null, _qLoading=false, _qCbs=[];
+function loadQuran(cb){
+  if(QURAN){ cb(); return }
+  _qCbs.push(cb);
+  if(_qLoading) return;
+  _qLoading=true;
+  fetch('./quran.json',{cache:'force-cache'}).then(function(r){return r.json()}).then(function(j){
+    QURAN=j; _qLoading=false;
+    var cbs=_qCbs; _qCbs=[];
+    cbs.forEach(function(f){ try{f()}catch(e){} });
+  }).catch(function(){
+    _qLoading=false;
+    var cbs=_qCbs; _qCbs=[];
+    cbs.forEach(function(f){ try{f()}catch(e){} });
+  });
+}
+function qPos(){ var p=SJ('qpos',null); if(!p||!p.s) return {s:1,a:1}; return {s:+p.s,a:+p.a||1} }
+function qSetPos(s,a){ S('qpos',JSON.stringify({s:s,a:a})) }
+function qFontSize(){ var f=parseInt(S('qfs'),10); if(!(f>=18&&f<=44)) f=26; return f }
+var _qSurah=0;   /* 0 = list */
+function qSuraMeta(n){ if(!QURAN) return null; for(var i=0;i<QURAN.suras.length;i++) if(QURAN.suras[i].n===n) return QURAN.suras[i]; return null }
+function qAyahs(n){ return QURAN?QURAN.text[n-1].split('\n'):[] }
+
+function renderQuran(){
+  var el=$('#s-quran');
+  if(!QURAN){
+    el.innerHTML='<div class="sub-head"><h2>المصحف</h2></div><div class="card"><div class="skel"></div><div class="skel" style="margin-top:10px"></div></div>';
+    loadQuran(function(){ renderQuran() });
+    return;
+  }
+  if(!_qSurah){ el.innerHTML=quranList(); return }
+  el.innerHTML=quranReader(_qSurah);
+  var pos=qPos();
+  if(pos.s===_qSurah){
+    var node=el.querySelector('[data-ayah="'+pos.a+'"]');
+    if(node) setTimeout(function(){ node.scrollIntoView({block:'center'}) },60);
+  }
+}
+function quranList(){
+  var pos=qPos();
+  var cont=qSuraMeta(pos.s);
+  var rows=QURAN.suras.map(function(s){
+    var on=(s.n===pos.s);
+    return '<button class="q-row'+(on?' on':'')+'" data-act="q-open" data-s="'+s.n+'">'+
+      '<span class="q-num">'+ar(s.n)+'</span>'+
+      '<span class="q-info2"><b>سورة '+esc(s.name)+'</b><small>'+(s.type==='Meccan'?'مكية':'مدنية')+' · '+ar(s.ayas)+' آية</small></span>'+
+      (on?'<span class="q-tag">آخر موضع</span>':'')+
+    '</button>';
+  }).join('');
+  return '<div class="sub-head"><h2>المصحف</h2><span class="num">١١٤ سورة</span></div>'+
+    '<div class="card q-resume">'+
+      '<div class="t"><b>آخر موضع وقفت عنده</b><small>سورة '+esc(cont?cont.name:'')+' — الآية '+ar(pos.a)+'</small></div>'+
+      '<button class="btn" data-act="q-open" data-s="'+pos.s+'">افتح</button>'+
+    '</div>'+
+    '<div class="q-list">'+rows+'</div>'+
+    '<div class="dua-src">النص: Tanzil Quran Text (Uthmani) — النسخة ١.١، مطابق لعدد الآيات المعتمد (١١٤ سورة / ٦٢٣٦ آية).</div>';
+}
+function quranReader(n){
+  var m=qSuraMeta(n), ayahs=qAyahs(n), pos=qPos();
+  var fs=qFontSize();
+  var html='<div class="sub-head"><button class="btn ghost" data-act="q-back">السور</button><h2>سورة '+esc(m.name)+'</h2></div>'+
+    '<div class="card q-card2">'+
+      '<div class="q-meta"><span>'+(m.type==='Meccan'?'مكية':'مدنية')+'</span><span>'+ar(m.ayas)+' آية</span></div>'+
+      '<div class="q-tools">'+
+        '<button class="btn ghost" data-act="q-fs" data-d="-1" aria-label="تصغير الخط">أ−</button>'+
+        '<button class="btn ghost" data-act="q-fs" data-d="1" aria-label="تكبير الخط">أ+</button>'+
+        '<button class="btn ghost" data-act="q-prev"'+(n<=1?' disabled':'')+'>السابقة</button>'+
+        '<button class="btn ghost" data-act="q-next"'+(n>=114?' disabled':'')+'>التالية</button>'+
+      '</div>'+
+      (n!==1&&n!==9?'<div class="q-bism">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div>':'')+
+      '<div class="q-text" style="font-size:'+fs+'px">'+
+        ayahs.map(function(t,i){
+          var a=i+1, cur=(pos.s===n&&pos.a===a);
+          return '<span class="q-ayah'+(cur?' cur':'')+'" data-act="q-mark" data-ayah="'+a+'">'+esc(t)+'<i class="q-a">'+ar(a)+'</i></span> ';
+        }).join('')+
+      '</div>'+
+    '</div>'+
+    '<div class="dua-src">دوس على أي آية عشان التطبيق يحفظ وقفتك عليها. النص عثماني من Tanzil (v1.1).</div>';
+  return html;
+}
+
+
 /* ---------- actions ---------- */
 document.addEventListener('click',function(ev){
   var t=ev.target.closest?ev.target.closest('[data-act]'):null;
@@ -1005,6 +1086,12 @@ document.addEventListener('click',function(ev){
   }
   if(act==='sb-pick'){ var sd2=sebhaData(); sd2.k=t.getAttribute('data-k'); sebhaSave(sd2); renderSebha(); return }
   if(act==='sb-reset'){ var sd3=sebhaData(); sd3.n[sd3.k]=0; sebhaSave(sd3); renderSebha(); haptic(30); toast('اتصفّر العدّاد'); return }
+  if(act==='q-open'){ _qSurah=+t.getAttribute('data-s'); qSetPos(_qSurah,1); renderQuran(); window.scrollTo(0,0); return }
+  if(act==='q-back'){ _qSurah=0; renderQuran(); window.scrollTo(0,0); return }
+  if(act==='q-prev'){ if(_qSurah>1){ _qSurah--; qSetPos(_qSurah,1); renderQuran(); window.scrollTo(0,0) } return }
+  if(act==='q-next'){ if(_qSurah<114){ _qSurah++; qSetPos(_qSurah,1); renderQuran(); window.scrollTo(0,0) } return }
+  if(act==='q-fs'){ var f=qFontSize()+(+t.getAttribute('data-d'))*2; f=Math.max(18,Math.min(44,f)); S('qfs',String(f)); renderQuran(); return }
+  if(act==='q-mark'){ var ay=+t.getAttribute('data-ayah'); qSetPos(_qSurah,ay); renderQuran(); toast('حفظت موضعك: '+esc(qSuraMeta(_qSurah).name)+' — آية '+ar(ay)); return }
   if(act==='q-enable'){ qiblaEnable(); return }
   if(act==='z-n'){
     var zd=zakatData(); zd.n=Math.max(1,Math.min(50,zd.n+(+t.getAttribute('data-d'))));
@@ -1047,10 +1134,6 @@ document.addEventListener('click',function(ev){
   if(act==='locate'){ locate(); return }
   if(act==='back-cairo'){ setLoc(C.lat,C.lng,C.tz,C.label,'cairo'); return }
   if(act==='play-adhan'){ playAdhan(); return }
-  if(act==='sound-ali'||act==='sound-cc0'){
-    soundKey=(act==='sound-ali')?'ali':'cc0'; S('sound',soundKey); applySound(); renderMore();
-    toast('اتغيّر الصوت: '+SOUNDS[soundKey].title); return;
-  }
   if(act==='toggle-mute'){
     var m=!!SJ('muted',false); S('muted',JSON.stringify(!m)); renderMore(); return;
   }

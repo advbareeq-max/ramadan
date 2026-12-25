@@ -12,6 +12,7 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" href="./icon-192.png" sizes="192x192">
 <link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="preload" href="./amiri-quran.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="./app.css">
 </head>
 <body>
@@ -37,6 +38,7 @@
   <section class="screen" id="s-azkar" data-screen="azkar" hidden></section>
   <section class="screen" id="s-duas" data-screen="duas" hidden></section>
   <section class="screen" id="s-khatma" data-screen="khatma" hidden></section>
+  <section class="screen" id="s-quran" data-screen="quran" hidden></section>
   <section class="screen" id="s-sebha" data-screen="sebha" hidden></section>
   <section class="screen" id="s-qibla" data-screen="qibla" hidden></section>
   <section class="screen" id="s-zakat" data-screen="zakat" hidden></section>
@@ -63,6 +65,10 @@
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10.5 5 8 4.4 4.5 4.6v13.2c3.5-.2 6 .4 7.5 1.9 1.5-1.5 4-2.1 7.5-1.9V4.6C16 4.4 13.5 5 12 6.5z"/><path d="M12 6.5v13.2"/></svg>
     <span>ختمة</span>
   </a>
+  <a href="#quran" class="nav-a" data-tab="quran">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19"/><path d="M12 6.5v6M10 8.5l2-2 2 2"/></svg>
+    <span>المصحف</span>
+  </a>
   <a href="#azkar" class="nav-a" data-tab="azkar">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 4.2c-2.6-2-6.6-1.6-8.3.5-1.8 2.2-1.2 6.4 1.5 9.4 2.4 2.7 5.4 4.6 6.8 5.9 1.4-1.3 4.4-3.2 6.8-5.9 2.7-3 3.3-7.2 1.5-9.4-1.7-2.1-5.7-2.5-8.3-.5z"/></svg>
     <span>الأذكار</span>
@@ -78,7 +84,7 @@
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-<audio id="adhan" preload="none" src="./adhan.mp3"></audio>
+<audio id="adhan" preload="none" src="./adhan-ali.mp3"></audio>
 
 <script src="./data.js"></script>
 <script src="./ramadan.js"></script>
