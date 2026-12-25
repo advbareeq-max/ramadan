@@ -1,4 +1,4 @@
-var CACHE='ramadan-v7';
+var CACHE='ramadan-v8';
 var ASSETS=['./','./index.html','./app.css','./ramadan.js','./data.js','./manifest.webmanifest','./adhan.mp3','./adhan-ali.mp3','./icon-192.png','./icon-512.png','./apple-touch-icon.png'];
 var REMOTE_SOUNDS=[
   'https://archive.org/download/hanyelbaik1971_hotmail_201307/%25D8%25A3%25D8%25B0%25D8%25A7%25D9%2586%20%25D8%25A7%25D9%2584%25D8%25B4%25D9%258A%25D8%25AE%20%25D8%25B9%25D9%2584%25D9%258A%20%25D9%2585%25D8%25AD%25D9%2585%25D9%2588%25D8%25AF.mp3',
