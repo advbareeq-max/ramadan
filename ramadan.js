@@ -397,9 +397,31 @@ function renderWird(){
       '<div class="set-row"><div class="t"><b>تنبيه ورد يومي</b><small>وقت التنبيه: <span class="num">'+ar(rTime)+'</span></small></div>'+
         '<button class="switch'+(remindOn?' on':'')+'" data-act="remind-toggle" aria-label="تنبيه الورد"><i></i></button></div>'+
       '<div class="set-row"><div class="t"><b>وقت التنبيه</b><small>افتراضي قبل الإفطار بنص ساعة</small></div>'+
-        '<input type="time" id="remindTime" value="'+rTime+'"></div>'+
+        timePickHtml()+'</div>'+
       '<div class="set-row"><div class="t"><b>حدود الإشعارات</b><small>على أندرويد الإشعار بيشتغل بعد ما تثبّت التطبيق على الشاشة وتوافق على الإشعارات. لو التطبيق مقفول، المتصفح بيحاول يبعته في الخلفية (Periodic Sync) وممكن يتأخر؛ لو مقفول خالص التنبيه بيظهر أول ما تفتح التطبيق.</small></div></div>'+
     '</div>';
+}
+
+function timePickHtml(){
+  var t=(S('remindTime')||defaultRemindTime()).split(':');
+  var h24=+t[0], m=+t[1];
+  var ap=h24>=12?'م':'ص';
+  var h12=h24%12; if(h12===0) h12=12;
+  var hours='';
+  for(var i=1;i<=12;i++) hours+='<option value="'+i+'"'+(i===h12?' selected':'')+'>'+ar(i)+'</option>';
+  var mins='';
+  for(var j=0;j<60;j+=5) mins+='<option value="'+p2(j)+'"'+(j===m?' selected':'')+'>'+ar(p2(j))+'</option>';
+  if(m%5!==0) mins+='<option value="'+p2(m)+'" selected>'+ar(p2(m))+'</option>';
+  return '<span class="tp">'+
+    '<select data-tp="h" aria-label="الساعة">'+hours+'</select>'+
+    '<select data-tp="m" aria-label="الدقيقة">'+mins+'</select>'+
+    '<select data-tp="ap" aria-label="صباحًا أو مساءً"><option value="ص"'+(ap==='ص'?' selected':'')+'>ص</option><option value="م"'+(ap==='م'?' selected':'')+'>م</option></select>'+
+  '</span>';
+}
+function readTimePick(){
+  var h=+($('[data-tp="h"]')||{}).value, m=+($('[data-tp="m"]')||{}).value, ap=($('[data-tp="ap"]')||{}).value;
+  var h24=(ap==='م')?((h%12)+12):(h%12);
+  return p2(h24)+':'+p2(m);
 }
 function defaultRemindTime(){
   var row=ramadanRow(todayIso(state.tz));
@@ -539,9 +561,10 @@ document.addEventListener('click',function(ev){
 $('#soundBtn').addEventListener('click',playAdhan);
 document.addEventListener('change',function(ev){
   var t=ev.target;
-  if(t && t.id==='remindTime'){
-    S('remindTime',t.value); scheduleRemind();
-    toast('وقت التنبيه: '+ar(t.value));
+  if(t && t.getAttribute && t.getAttribute('data-tp')){
+    var v=readTimePick();
+    S('remindTime',v); scheduleRemind();
+    toast('وقت التنبيه: '+ar(v));
     return;
   }
 });
