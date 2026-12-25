@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رمضان ١٤٤٨ — مواقيت وأذان وأذكار وإمساكية</title>
+<meta name="description" content="مواقيت الصلاة بالقاهرة، إمساكية رمضان ١٤٤٨، أذكار وأدعية من حصن المسلم، وأذان.">
+<meta name="theme-color" content="#06140f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png" sizes="192x192">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<link rel="stylesheet" href="./app.css">
+</head>
+<body>
+<div class="stars" aria-hidden="true"></div>
+
+<header class="hdr">
+  <div class="hdr-logo" aria-hidden="true">
+    <svg viewBox="0 0 48 48" width="34" height="34"><path d="M31.5 6.8a18 18 0 1 0 9.4 30.6A15 15 0 0 1 31.5 6.8z" fill="#e8c884"/><circle cx="35.5" cy="12.5" r="2.6" fill="#e8c884"/></svg>
+  </div>
+  <div class="hdr-txt">
+    <h1>رمضان ١٤٤٨</h1>
+    <p id="hdr-sub">مواقيت وأذان وأذكار</p>
+  </div>
+  <button class="hdr-btn" id="soundBtn" aria-label="تشغيل الأذان" title="تشغيل الأذان">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.2L12 18.8V5.2L7.2 9.5H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18.2 6.6a8 8 0 0 1 0 10.8"/></svg>
+  </button>
+</header>
+
+<main id="main">
+  <section class="screen" id="s-prayer" data-screen="prayer"></section>
+  <section class="screen" id="s-imsakiya" data-screen="imsakiya" hidden></section>
+  <section class="screen" id="s-wird" data-screen="wird" hidden></section>
+  <section class="screen" id="s-azkar" data-screen="azkar" hidden></section>
+  <section class="screen" id="s-duas" data-screen="duas" hidden></section>
+  <section class="screen" id="s-more" data-screen="more" hidden></section>
+</main>
+
+<nav class="nav" aria-label="أقسام التطبيق">
+  <a href="#prayer" class="nav-a is-on" data-tab="prayer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 3.5v3M4.6 6.4l2.1 2.1M19.4 6.4l-2.1 2.1"/><path d="M4 21v-5.5a8 8 0 0 1 16 0V21"/><path d="M2.5 21h19"/></svg>
+    <span>المواقيت</span>
+  </a>
+  <a href="#imsakiya" class="nav-a" data-tab="imsakiya">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 9.5h17M8 3.5v3M16 3.5v3"/><path d="M7.5 13.5h3M13.5 13.5h3M7.5 17h3"/></svg>
+    <span>الإمساكية</span>
+  </a>
+  <a href="#wird" class="nav-a" data-tab="wird">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15.5H6.5A2.5 2.5 0 0 0 4 21z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H19"/><path d="M9 7.5h6M9 11h4"/></svg>
+    <span>ورد</span>
+  </a>
+  <a href="#azkar" class="nav-a" data-tab="azkar">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M12 4.2c-2.6-2-6.6-1.6-8.3.5-1.8 2.2-1.2 6.4 1.5 9.4 2.4 2.7 5.4 4.6 6.8 5.9 1.4-1.3 4.4-3.2 6.8-5.9 2.7-3 3.3-7.2 1.5-9.4-1.7-2.1-5.7-2.5-8.3-.5z"/></svg>
+    <span>الأذكار</span>
+  </a>
+  <a href="#duas" class="nav-a" data-tab="duas">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M7 20.5c-1.6 0-2.7-1.2-2.7-2.8 0-2 1.4-3 2.3-4.6.6-1 .7-2.2.3-3.3"/><path d="M17 20.5c1.6 0 2.7-1.2 2.7-2.8 0-2-1.4-3-2.3-4.6-.6-1-.7-2.2-.3-3.3"/><path d="M12 4.5v9.5M9.6 6.9c0-1.6 1-2.9 2.4-2.9s2.4 1.3 2.4 2.9"/></svg>
+    <span>الأدعية</span>
+  </a>
+  <a href="#more" class="nav-a" data-tab="more">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v2.2M12 18.8V21M3 12h2.2M18.8 12H21M5.6 5.6l1.6 1.6M16.8 16.8l1.6 1.6M18.4 5.6l-1.6 1.6M7.2 16.8l-1.6 1.6"/></svg>
+    <span>الإعدادات</span>
+  </a>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<audio id="adhan" preload="none" src="./adhan.mp3"></audio>
+
+<script src="./data.js"></script>
+<script src="./app.js"></script>
+</body>
+</html>
